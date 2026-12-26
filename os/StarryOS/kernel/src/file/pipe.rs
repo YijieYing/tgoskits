@@ -6,6 +6,7 @@ use core::{
 };
 
 use ax_memory_addr::PAGE_SIZE_4K;
+use ax_runtime::hal::time::monotonic_time_nanos;
 use ax_task::{
     current,
     future::{block_on, poll_io},
@@ -36,6 +37,71 @@ const RING_BUFFER_MAX_SIZE: usize = 1024 * 1024; // 1 MiB
 
 const PIPE_BUF: usize = PAGE_SIZE_4K;
 
+/// `ioctl` request that copies a [`PipeOverloadReport`] to user space.
+///
+/// Encoded as `_IOR('P', 0x53, struct pipe_overload_report)`; the size field
+/// is the 40-byte report, so a caller built against another layout fails with
+/// `ENOTTY` instead of receiving a truncated record.
+pub const PIPE_IOC_GET_OVERLOAD: u32 = 0x8028_5053;
+
+/// `ioctl` request that clears the overload statistics of a pipe.
+///
+/// Encoded as `_IO('P', 0x54)`. The high-water mark restarts from the bytes
+/// that are buffered at the time of the call.
+pub const PIPE_IOC_RESET_OVERLOAD: u32 = 0x0000_5054;
+
+/// Overload statistics of one pipe as seen from user space.
+///
+/// All fields are cumulative since pipe creation or the last
+/// [`PIPE_IOC_RESET_OVERLOAD`], and cover every writer of the pipe.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PipeOverloadReport {
+    /// Blocking `write` calls that had to wait for space at least once.
+    pub blocked_writes: u64,
+    /// Nanoseconds from the first wait of such a call until the call returned.
+    pub blocked_write_nanos: u64,
+    /// Nonblocking `write` calls that returned `EAGAIN`.
+    pub nonblocking_write_failures: u64,
+    /// Largest number of buffered bytes observed after any write.
+    pub max_occupied_bytes: u64,
+    /// Current capacity of the pipe in bytes.
+    pub capacity_bytes: u64,
+}
+
+/// Overload counters kept under the pipe state lock.
+///
+/// Only the kernel can observe these: a writer cannot tell a wait for pipe
+/// space from being descheduled, a reader cannot see the `EAGAIN` results of
+/// other processes, and sampling `FIONREAD` misses peaks between samples.
+#[derive(Clone, Copy, Default)]
+struct OverloadCounters {
+    blocked_writes: u64,
+    blocked_write_nanos: u64,
+    nonblocking_write_failures: u64,
+    max_occupied_bytes: usize,
+}
+
+impl OverloadCounters {
+    fn observe_occupancy(&mut self, occupied_bytes: usize) {
+        self.max_occupied_bytes = self.max_occupied_bytes.max(occupied_bytes);
+    }
+
+    /// Records that one blocking write call started waiting for space.
+    fn begin_blocked_write(&mut self) {
+        self.blocked_writes += 1;
+    }
+
+    /// Adds the wait of one blocking write call that has now returned.
+    fn finish_blocked_write(&mut self, waited_nanos: u64) {
+        self.blocked_write_nanos = self.blocked_write_nanos.saturating_add(waited_nanos);
+    }
+
+    fn record_nonblocking_write_failure(&mut self) {
+        self.nonblocking_write_failures += 1;
+    }
+}
+
 struct Shared {
     state: Mutex<PipeState>,
     poll_rx: PollSet,
@@ -47,6 +113,7 @@ struct PipeState {
     buffers: VecDeque<usize>,
     readers: usize,
     writers: usize,
+    overload: OverloadCounters,
 }
 
 impl PipeState {
@@ -56,7 +123,23 @@ impl PipeState {
             buffers: VecDeque::new(),
             readers: 1,
             writers: 1,
+            overload: OverloadCounters::default(),
         }
+    }
+
+    fn overload_report(&self) -> PipeOverloadReport {
+        PipeOverloadReport {
+            blocked_writes: self.overload.blocked_writes,
+            blocked_write_nanos: self.overload.blocked_write_nanos,
+            nonblocking_write_failures: self.overload.nonblocking_write_failures,
+            max_occupied_bytes: self.overload.max_occupied_bytes as u64,
+            capacity_bytes: self.buffer.capacity().get() as u64,
+        }
+    }
+
+    fn reset_overload(&mut self) {
+        self.overload = OverloadCounters::default();
+        self.overload.observe_occupancy(self.buffer.occupied_len());
     }
 
     fn has_free_buffer(&self) -> bool {
@@ -85,6 +168,8 @@ impl PipeState {
         // Both reads initialized the first `copied` bytes across the two vacant
         // slices, and neither slice aliases occupied ring contents.
         unsafe { self.buffer.advance_write_index(copied) };
+        // Every byte enters the ring here, so no peak can be missed.
+        self.overload.observe_occupancy(self.buffer.occupied_len());
         Ok(copied)
     }
 
@@ -284,6 +369,12 @@ impl Pipe {
         let mut total_written = 0;
         let mut merge_pending = true;
         let merge_bytes = size % PIPE_BUF;
+        // The file status flag is sampled once so that the overload counters
+        // classify the whole call as either blocking or nonblocking.
+        let counts_as_nonblocking = self.nonblocking();
+        // Set when this call first has to wait for space. `poll_io` may run
+        // the closure several times per call, so the wait is counted once.
+        let mut wait_started_nanos: Option<u64> = None;
 
         let result = block_on(poll_io(self, IoEvents::OUT, self.nonblocking(), || {
             enum WriteStep {
@@ -312,6 +403,11 @@ impl Pipe {
                         if appended == 0 {
                             break;
                         }
+                    }
+                    let will_wait = !counts_as_nonblocking && total_written + written < size;
+                    if will_wait && wait_started_nanos.is_none() {
+                        wait_started_nanos = Some(monotonic_time_nanos());
+                        state.overload.begin_blocked_write();
                     }
                     if written == 0 {
                         WriteStep::WouldBlock
@@ -343,6 +439,19 @@ impl Pipe {
             }
             Err(StarryError::WouldBlock)
         }));
+
+        if let Some(started) = wait_started_nanos {
+            // The wait ends when the call returns, so it includes the time
+            // between being woken and being scheduled again.
+            let waited = monotonic_time_nanos().saturating_sub(started);
+            self.shared.state.lock().overload.finish_blocked_write(waited);
+        } else if counts_as_nonblocking && matches!(result, Err(StarryError::WouldBlock)) {
+            self.shared
+                .state
+                .lock()
+                .overload
+                .record_nonblocking_write_failure();
+        }
 
         // Linux returns committed bytes instead of EINTR once a pipe write
         // has made progress. This also prevents SA_RESTART from replaying the
@@ -531,6 +640,190 @@ fn interrupted_pipe_write_preserves_partial_progress_for_test() -> bool {
     refilled_and_blocked && matches!(&*result.lock(), Some(Ok(written)) if *written == PIPE_BUF)
 }
 
+#[cfg(all(test, not(axtest)))]
+fn overload_counters_follow_pipe_state_for_test() -> bool {
+    let mut state = PipeState::new(2 * PIPE_BUF);
+    let fresh = state.overload_report();
+
+    let first = [b'a'; 3000];
+    let mut first_src: &[u8] = &first;
+    let first_write = state.append_from(&mut first_src as &mut dyn super::ReadBuf);
+    let peak_after_write = state.overload_report().max_occupied_bytes;
+
+    // Draining must not lower the high-water mark, and a smaller refill must
+    // not raise it.
+    unsafe { state.buffer.advance_read_index(3000) };
+    state.consume(3000);
+    let second = [b'b'; 1000];
+    let mut second_src: &[u8] = &second;
+    let second_write = state.append_from(&mut second_src as &mut dyn super::ReadBuf);
+    let peak_after_refill = state.overload_report().max_occupied_bytes;
+
+    state.overload.begin_blocked_write();
+    state.overload.finish_blocked_write(500);
+    state.overload.record_nonblocking_write_failure();
+    state.overload.record_nonblocking_write_failure();
+    let loaded = state.overload_report();
+
+    state.reset_overload();
+    let reset = state.overload_report();
+
+    fresh
+        == PipeOverloadReport {
+            capacity_bytes: (2 * PIPE_BUF) as u64,
+            ..Default::default()
+        }
+        && matches!(first_write, Ok(3000))
+        && matches!(second_write, Ok(1000))
+        && peak_after_write == 3000
+        && peak_after_refill == 3000
+        && loaded
+            == PipeOverloadReport {
+                blocked_writes: 1,
+                blocked_write_nanos: 500,
+                nonblocking_write_failures: 2,
+                max_occupied_bytes: 3000,
+                capacity_bytes: (2 * PIPE_BUF) as u64,
+            }
+        // A reset restarts the high-water mark from the bytes still buffered.
+        && reset
+            == PipeOverloadReport {
+                max_occupied_bytes: 1000,
+                capacity_bytes: (2 * PIPE_BUF) as u64,
+                ..Default::default()
+            }
+}
+
+#[cfg(all(test, not(axtest)))]
+fn overload_counters_survive_resize_for_test() -> bool {
+    let (read_end, write_end) = Pipe::new();
+    {
+        let mut state = write_end.shared.state.lock();
+        let bytes = [b'a'; 100];
+        let mut src: &[u8] = &bytes;
+        if !matches!(
+            state.append_from(&mut src as &mut dyn super::ReadBuf),
+            Ok(100)
+        ) {
+            return false;
+        }
+        state.overload.record_nonblocking_write_failure();
+    }
+    if read_end.resize(PIPE_BUF).is_err() {
+        return false;
+    }
+    let report = read_end.shared.state.lock().overload_report();
+    report
+        == PipeOverloadReport {
+            nonblocking_write_failures: 1,
+            max_occupied_bytes: 100,
+            capacity_bytes: PIPE_BUF as u64,
+            ..Default::default()
+        }
+}
+
+#[cfg(all(test, axtest))]
+fn blocked_pipe_write_is_counted_once_for_test() -> bool {
+    use ax_task::TaskState;
+
+    let (read_end, write_end) = Pipe::new();
+    if write_end.resize(PIPE_BUF).is_err() {
+        return false;
+    }
+    let initial = [b'a'; PIPE_BUF];
+    let mut initial_src: &[u8] = &initial;
+    if !matches!(
+        write_end.write_without_sigpipe_for_test(&mut initial_src),
+        Ok(PIPE_BUF)
+    ) {
+        return false;
+    }
+
+    // The writer needs two more pages, so it waits, is woken, commits one
+    // page and waits again. Both waits belong to one write call.
+    let write_end = Arc::new(write_end);
+    let result = Arc::new(Mutex::new(None));
+    let writer_task = {
+        let write_end = Arc::clone(&write_end);
+        let result = Arc::clone(&result);
+        ax_task::spawn(move || {
+            let bytes = [b'b'; 2 * PIPE_BUF];
+            let mut src: &[u8] = &bytes;
+            *result.lock() = Some(write_end.write_without_sigpipe_for_test(&mut src));
+        })
+    };
+
+    if !wait_for_pipe_test_condition(|| writer_task.state() == TaskState::Blocked) {
+        writer_task.interrupt();
+        writer_task.join();
+        return false;
+    }
+    let while_blocked = read_end.shared.state.lock().overload_report();
+
+    let mut drained = 0;
+    while drained < 3 * PIPE_BUF {
+        let mut page = [0u8; PIPE_BUF];
+        let mut dst: &mut [u8] = &mut page;
+        match read_end.read(&mut dst) {
+            Ok(read) if read > 0 => drained += read,
+            _ => {
+                writer_task.interrupt();
+                writer_task.join();
+                return false;
+            }
+        }
+    }
+    writer_task.join();
+    let after_return = read_end.shared.state.lock().overload_report();
+
+    // The duration is added only when the call returns.
+    while_blocked.blocked_writes == 1
+        && while_blocked.blocked_write_nanos == 0
+        && after_return.blocked_writes == 1
+        && after_return.blocked_write_nanos > 0
+        && after_return.nonblocking_write_failures == 0
+        && after_return.max_occupied_bytes == PIPE_BUF as u64
+        && matches!(&*result.lock(), Some(Ok(written)) if *written == 2 * PIPE_BUF)
+}
+
+#[cfg(all(test, axtest))]
+fn nonblocking_pipe_write_failure_is_counted_per_call_for_test() -> bool {
+    let (read_end, write_end) = Pipe::new();
+    if write_end.resize(PIPE_BUF).is_err() || write_end.set_nonblocking(true).is_err() {
+        return false;
+    }
+    let initial = [b'a'; PIPE_BUF];
+    let mut initial_src: &[u8] = &initial;
+    if !matches!(
+        write_end.write_without_sigpipe_for_test(&mut initial_src),
+        Ok(PIPE_BUF)
+    ) {
+        return false;
+    }
+
+    // `poll_io` runs the write step twice per nonblocking call; each call
+    // must still count as one failure.
+    let record = [b'b'; 100];
+    for _ in 0..3 {
+        let mut src: &[u8] = &record;
+        if !matches!(
+            write_end.write_without_sigpipe_for_test(&mut src),
+            Err(StarryError::WouldBlock)
+        ) {
+            return false;
+        }
+    }
+
+    let report = read_end.shared.state.lock().overload_report();
+    report
+        == PipeOverloadReport {
+            nonblocking_write_failures: 3,
+            max_occupied_bytes: PIPE_BUF as u64,
+            capacity_bytes: PIPE_BUF as u64,
+            ..Default::default()
+        }
+}
+
 #[cfg(all(test, axtest))]
 fn wait_for_pipe_test_condition(mut condition: impl FnMut() -> bool) -> bool {
     for _ in 0..10_000 {
@@ -616,6 +909,15 @@ impl FileLike for Pipe {
         match cmd {
             FIONREAD => {
                 (arg as *mut u32).vm_write(self.shared.state.lock().buffer.occupied_len() as u32)?;
+                Ok(0)
+            }
+            PIPE_IOC_GET_OVERLOAD => {
+                let report = self.shared.state.lock().overload_report();
+                (arg as *mut PipeOverloadReport).vm_write(report)?;
+                Ok(0)
+            }
+            PIPE_IOC_RESET_OVERLOAD => {
+                self.shared.state.lock().reset_overload();
                 Ok(0)
             }
             _ => Err(StarryError::NotATty),
@@ -710,6 +1012,30 @@ mod tests {
     #[axtest::axtest]
     fn interrupted_pipe_write_preserves_partial_progress() {
         assert!(super::interrupted_pipe_write_preserves_partial_progress_for_test());
+    }
+
+    #[cfg(all(test, not(axtest)))]
+    #[test]
+    fn overload_counters_follow_pipe_state() {
+        assert!(super::overload_counters_follow_pipe_state_for_test());
+    }
+
+    #[cfg(all(test, not(axtest)))]
+    #[test]
+    fn overload_counters_survive_resize() {
+        assert!(super::overload_counters_survive_resize_for_test());
+    }
+
+    #[cfg(all(test, axtest))]
+    #[axtest::axtest]
+    fn blocked_pipe_write_is_counted_once() {
+        assert!(super::blocked_pipe_write_is_counted_once_for_test());
+    }
+
+    #[cfg(all(test, axtest))]
+    #[axtest::axtest]
+    fn nonblocking_pipe_write_failure_is_counted_per_call() {
+        assert!(super::nonblocking_pipe_write_failure_is_counted_per_call_for_test());
     }
 
     #[cfg(all(test, not(axtest)))]
