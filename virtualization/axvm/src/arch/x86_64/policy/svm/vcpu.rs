@@ -18,8 +18,8 @@ use x86_vlapic::EmulatedLocalApic;
 use super::flags::*;
 use crate::arch::x86_64::policy::{
     pending_event::{
-        PendingEvent, PendingEventKind, PendingEventSource, is_valid_fixed_apic_vector,
-        needs_interrupt_window, queue_pending_event, select_pending_event,
+        PendingEvent, PendingEventKind, PendingEventSource, needs_interrupt_window,
+        queue_fixed_apic_interrupt, queue_pending_event, select_pending_event,
     },
     port_io::*,
     types::UNRESOLVED_NEXT_RIP,
@@ -136,7 +136,7 @@ pub struct SvmVcpu<H: X86HostOps, M: ControlMemory> {
     /// Resolved device MMIO ranges decoded as emulated MMIO exits.
     intercepted_mmio: Vec<X86InterceptedMmioRange>,
     /// Pending events to be injected to the guest.
-    pending_events: VecDeque<PendingEvent>,
+    pub(in super::super) pending_events: VecDeque<PendingEvent>,
     /// Event handed to EVENTINJ for the current VMRUN and awaiting completion.
     injecting_event: Option<SvmInjectionEvent>,
     /// Event whose delivery was interrupted by the previous VMRUN.
@@ -584,18 +584,6 @@ impl<H: X86HostOps, M: ControlMemory> SvmVcpu<H, M> {
 
     fn queue_event(&mut self, event: PendingEvent) {
         queue_pending_event(&mut self.pending_events, event);
-    }
-
-    fn queue_fixed_apic_interrupt(&mut self, vector: u8, level_triggered: bool) -> X86VcpuResult {
-        if !is_valid_fixed_apic_vector(vector) {
-            return x86_err!(InvalidInput, "fixed APIC vector must be in 16..=255");
-        }
-        self.queue_event(PendingEvent::external_interrupt(
-            vector,
-            level_triggered,
-            PendingEventSource::FixedApic,
-        ));
-        Ok(())
     }
 
     fn flush_guest_tlb(&mut self) {
@@ -1199,7 +1187,8 @@ impl<H: X86HostOps, M: ControlMemory> SvmVcpu<H, M> {
 
     fn inject_pending_events(&mut self) -> X86VcpuResult {
         if let Some(vector) = self.vlapic.take_pending_timer_interrupt()
-            && let Err(error) = self.queue_fixed_apic_interrupt(vector, false)
+            && let Err(error) =
+                queue_fixed_apic_interrupt(&mut self.pending_events, vector.into(), false)
         {
             warn!("ignoring invalid local APIC timer vector {vector:#x}: {error:?}");
         }
@@ -2186,24 +2175,6 @@ impl<H: X86HostOps, M: ControlMemory> SvmVcpu<H, M> {
         self.write_rsp(crate::arch::x86_64::policy::decode::x86_rsp_merge(
             old, width, value,
         ));
-    }
-
-    pub fn inject_interrupt(&mut self, vector: usize) -> X86VcpuResult {
-        if vector > u8::MAX as usize || !is_valid_fixed_apic_vector(vector as u8) {
-            return x86_err!(InvalidInput, "fixed APIC vector must be in 16..=255");
-        }
-        self.queue_fixed_apic_interrupt(vector as u8, false)
-    }
-
-    pub fn inject_interrupt_with_trigger(
-        &mut self,
-        vector: usize,
-        level_triggered: bool,
-    ) -> X86VcpuResult {
-        if vector > u8::MAX as usize || !is_valid_fixed_apic_vector(vector as u8) {
-            return x86_err!(InvalidInput, "fixed APIC vector must be in 16..=255");
-        }
-        self.queue_fixed_apic_interrupt(vector as u8, level_triggered)
     }
 
     pub fn inject_legacy_pic_interrupt(&mut self, vector: u8) -> X86VcpuResult {

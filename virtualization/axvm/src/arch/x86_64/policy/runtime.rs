@@ -214,22 +214,26 @@ impl<H: X86HostOps, M: ControlMemory> X86Vcpu<H, M> {
     ///
     /// # Errors
     ///
-    /// Propagates interrupt-injection errors from the selected backend.
+    /// Returns `InvalidInput` for fixed APIC vectors outside `16..=255`.
     pub fn inject_interrupt(&mut self, vector: usize) -> X86VcpuResult {
-        dispatch_vcpu!(self, inject_interrupt, vector)
+        self.inject_interrupt_with_trigger(vector, false)
     }
 
     /// Queue an interrupt with its trigger mode for the guest.
     ///
     /// # Errors
     ///
-    /// Propagates interrupt-injection errors from the selected backend.
+    /// Returns `InvalidInput` for fixed APIC vectors outside `16..=255`.
     pub fn inject_interrupt_with_trigger(
         &mut self,
         vector: usize,
         level_triggered: bool,
     ) -> X86VcpuResult {
-        dispatch_vcpu!(self, inject_interrupt_with_trigger, vector, level_triggered)
+        let queue = match &mut self.inner {
+            X86VcpuInner::Vmx(vcpu) => &mut vcpu.pending_events,
+            X86VcpuInner::Svm(vcpu) => &mut vcpu.pending_events,
+        };
+        pending_event::queue_fixed_apic_interrupt(queue, vector, level_triggered)
     }
 
     /// Queue one legacy PIC vector without attributing it to the local APIC.

@@ -2,6 +2,8 @@
 
 use std::collections::VecDeque;
 
+use super::{X86VcpuError, X86VcpuResult};
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum PendingEventSource {
     FixedApic,
@@ -14,7 +16,7 @@ pub(crate) enum PendingEventKind {
     Exception,
 }
 
-pub(crate) const fn is_valid_fixed_apic_vector(vector: u8) -> bool {
+const fn is_valid_fixed_apic_vector(vector: u8) -> bool {
     // The local APIC rejects only 0..=15 as illegal vectors (SDM 10.5.1,
     // ESR "send illegal vector"). Vectors 16..=31 are deliverable fixed
     // vectors even though conventionally reserved for architecture
@@ -68,6 +70,22 @@ impl PendingEvent {
             PendingEventKind::ExternalInterrupt(PendingEventSource::FixedApic)
         )
     }
+}
+
+pub(super) fn queue_fixed_apic_interrupt(
+    queue: &mut VecDeque<PendingEvent>,
+    vector: usize,
+    level_triggered: bool,
+) -> X86VcpuResult {
+    let vector = u8::try_from(vector).map_err(|_| X86VcpuError::InvalidInput)?;
+    if !is_valid_fixed_apic_vector(vector) {
+        return Err(X86VcpuError::InvalidInput);
+    }
+    queue_pending_event(
+        queue,
+        PendingEvent::external_interrupt(vector, level_triggered, PendingEventSource::FixedApic),
+    );
+    Ok(())
 }
 
 pub(crate) fn queue_pending_event(queue: &mut VecDeque<PendingEvent>, event: PendingEvent) {
@@ -146,8 +164,8 @@ mod tests {
     use std::collections::VecDeque;
 
     use super::{
-        PendingEvent, PendingEventKind, PendingEventSource, needs_interrupt_window,
-        queue_pending_event, select_pending_event,
+        PendingEvent, PendingEventKind, PendingEventSource, X86VcpuError, needs_interrupt_window,
+        queue_fixed_apic_interrupt, queue_pending_event, select_pending_event,
     };
 
     fn external_event(vector: u8) -> PendingEvent {
@@ -159,19 +177,28 @@ mod tests {
     }
 
     #[test]
-    fn repeated_external_vector_has_one_pending_owner() {
+    fn fixed_apic_injection_validates_and_coalesces_vectors() {
         let mut queue = VecDeque::new();
 
-        queue_pending_event(&mut queue, external_event(0x31));
-        queue_pending_event(&mut queue, external_event(0x31));
-        queue_pending_event(&mut queue, external_event(0x32));
-        queue_pending_event(&mut queue, external_event(0x1f));
-        queue_pending_event(&mut queue, external_event(0x1f));
+        queue_fixed_apic_interrupt(&mut queue, 0x1f, false).unwrap();
+        queue_fixed_apic_interrupt(&mut queue, 0x1f, false).unwrap();
+        queue_fixed_apic_interrupt(&mut queue, 0x10, true).unwrap();
+        queue_fixed_apic_interrupt(&mut queue, 0xff, false).unwrap();
 
+        // Truncating 0x120 before validation would enqueue a valid vector.
+        for vector in [0, 0x0f, 0x100, 0x120] {
+            assert_eq!(
+                queue_fixed_apic_interrupt(&mut queue, vector, false),
+                Err(X86VcpuError::InvalidInput)
+            );
+        }
         assert_eq!(queue.len(), 3);
-        assert_eq!(queue[0].vector, 0x31);
-        assert_eq!(queue[1].vector, 0x32);
-        assert_eq!(queue[2].vector, 0x1f);
+        assert_eq!(queue[0], external_event(0x1f));
+        assert_eq!(
+            queue[1],
+            PendingEvent::external_interrupt(0x10, true, PendingEventSource::FixedApic)
+        );
+        assert_eq!(queue[2], external_event(0xff));
     }
 
     #[test]
@@ -215,12 +242,6 @@ mod tests {
         );
 
         let low_fixed = VecDeque::from([external_event(0x20)]);
-        assert!(!super::is_valid_fixed_apic_vector(0));
-        assert!(!super::is_valid_fixed_apic_vector(15));
-        assert!(super::is_valid_fixed_apic_vector(16));
-        assert!(super::is_valid_fixed_apic_vector(31));
-        assert!(super::is_valid_fixed_apic_vector(32));
-        assert!(super::is_valid_fixed_apic_vector(u8::MAX));
         assert!(select_pending_event(&low_fixed, true, |_| false).is_none());
         assert_eq!(
             select_pending_event(&low_fixed, true, |_| true),
