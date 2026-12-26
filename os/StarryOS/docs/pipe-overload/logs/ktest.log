@@ -1,0 +1,255 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask ktest qemu -p starry-kernel --test axtest_kernel --arch riscv64`
+[2026-12-26T12:16:06Z INFO  axbuild::context] Workspace root: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits
+[axtest] execution plan (1 unit(s)):
+  starry-kernel --test axtest_kernel --target riscv64gc-unknown-none-elf runtime=starry
+[axtest] running package=starry-kernel test=axtest_kernel target=riscv64gc-unknown-none-elf
+Using build config: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/os/StarryOS/configs/board/qemu-riscv64.toml
+[2026-12-26T12:16:06Z INFO  axbuild::build::config_file] Found build config at /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/os/StarryOS/configs/board/qemu-riscv64.toml
+[axbuild] cargo build package=starry-kernel target=riscv64gc-unknown-none-elf config=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/os/StarryOS/configs/board/qemu-riscv64.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+cargo build -p starry-kernel --test axtest_kernel --target riscv64gc-unknown-none-elf -Z unstable-options --target-dir /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc,smp,starry-kernel/input,starry-kernel/vsock,axtest -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "--cfg", "axtest", "--check-cfg", "cfg(axtest)"] --release --message-format json-render-diagnostics
+warning: unused import: `tmp::failed_symlink_capacity_reservation_does_not_publish_name_for_test`
+  --> os/StarryOS/kernel/src/pseudofs/mod.rs:26:16
+   |
+26 | pub(crate) use tmp::failed_symlink_capacity_reservation_does_not_publish_name_for_test;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `failed_symlink_capacity_reservation_does_not_publish_name_for_test` is never used
+   --> os/StarryOS/kernel/src/pseudofs/tmp.rs:888:15
+    |
+888 | pub(crate) fn failed_symlink_capacity_reservation_does_not_publish_name_for_test() -> bool {
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `starry-kernel` (lib) generated 2 warnings (run `cargo fix --lib -p starry-kernel` to apply 1 suggestion)
+warning: unused import: `core::cell::Cell`
+    --> os/StarryOS/kernel/src/syscall/fs/ctl.rs:1140:9
+     |
+1140 |     use core::cell::Cell;
+     |         ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+    --> os/StarryOS/kernel/src/syscall/fs/ctl.rs:1142:9
+     |
+1142 |     use super::*;
+     |         ^^^^^^^^
+
+warning: function `ctl_ioctl_constants_hold_for_test` is never used
+  --> os/StarryOS/kernel/src/syscall/fs/ctl.rs:82:4
+   |
+82 | fn ctl_ioctl_constants_hold_for_test() -> bool {
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `xattr_name_and_value_validation_rules_hold_for_test` is never used
+   --> os/StarryOS/kernel/src/syscall/fs/xattr.rs:368:4
+    |
+368 | fn xattr_name_and_value_validation_rules_hold_for_test() -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `starry-kernel` (test "axtest_kernel") generated 6 warnings (2 duplicates) (run `cargo fix --test "axtest_kernel" -p starry-kernel` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 40.29s
+Converting ELF to BIN format...
+  elf: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314
+  bin: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314.bin
+/home/yijieying/.rustup/toolchains/nightly-2026-07-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314 /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314.bin
+[axbuild] cargo build package=starry-kernel target=riscv64gc-unknown-none-elf config=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/os/StarryOS/configs/board/qemu-riscv64.toml ... done (40.60s)
+[axbuild] cargo build elf=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314
+[axbuild] cargo build artifact_dir=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps
+[axbuild] starry artifact elf=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314
+[axbuild] starry kallsyms elf=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314 ...
+[axbuild] starry kallsyms symbols=6500
+rust-objcopy --update-section .kallsyms=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/.axtest_kernel-6cec1cc01fa75314.kallsyms.270395.tmp /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314
+[axbuild] starry kallsyms elf=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314 ... done (370.87ms)
+[axbuild] starry bin refresh /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314.bin ...
+rust-objcopy --strip-all -O binary /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314 /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314.bin
+[axbuild] starry bin refresh /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314.bin ... done (86.09ms)
+[axbuild] validated RISC-V Image header: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314.bin
+syncing image registry from http://127.0.0.1:18080/default.toml...
+file already exists and passed checksum verification
+image archive verified at /tmp/tgosimages/rootfs-riscv64-alpine.img.tar.xz
+image archive is unchanged; keeping rootfs at /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/tmp/axbuild/rootfs/rootfs-riscv64-alpine.img
+[2026-12-26T12:16:52Z INFO  ostool::run::qemu] Using QEMU config file: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/os/StarryOS/kernel/qemu-riscv64.toml
+[axbuild] qemu run package=starry-kernel target=riscv64gc-unknown-none-elf ...
+qemu-system-riscv64 -machine virt -m 512M -nographic -cpu rv64 -smp 4 -device nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65 -drive id=disk0,if=none,format=raw,file=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/tmp/axbuild/rootfs/rootfs-riscv64-alpine.img,snapshot=on -device virtio-net-pci,netdev=net0 -netdev user,id=net0 -kernel /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/deps/axtest_kernel-6cec1cc01fa75314.bin
+
+OpenSBI v1.7
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 4
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 353 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 97 KB
+Firmware Heap Offset        : 0x4c000
+Firmware Heap Size          : 49 KB (total), 3 KB (reserved), 12 KB (used), 33 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1400 B (used), 2696 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*,1*,2*,3*
+Domain0 Region00            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region01            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region02            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region03            : 0x0000000080040000-0x000000008005ffff M: (R,W) S/U: ()
+Domain0 Region04            : 0x0000000080000000-0x000000008003ffff M: (R,X) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x000000009fe00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+RISC-V64 SBI kernel entry.
+Boot entropy source: FDT /chosen/rng-seed
+VM Load @PA:0x80200000
+VM Load Offset: 0x100200000
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080060000 (384 KiB)
+  Free   0x00000080060000 - 0x00000080200000 (1.62 MiB)
+  KImg   0x00000080200000 - 0x00000080e00000 (12 MiB)
+  Free   0x00000080e00000 - 0x000000a0000000 (498 MiB)
+Initialize RAM allocator: 0x80e00000..0xa0000000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x104000 bytes (4 CPUs)
+Flushed RAM used range to memory map: 0x80e00000..0x80e03000, current: 0x80e03000
+Flushed RAM used range to memory map: 0x80e03000..0x80f07000, current: 0x80f07000
+CPU-local areas allocated at 0x80e03000 - 0x80f07000
+Mapping early memory regions...
+Ram                 : [0x0000000080000000, 0x00000000a0000000) -> [0x0000000080000000, 0x00000000a0000000) (512 MiB)
+Ram                 : [0xffffffc080000000, 0xffffffc0a0000000) -> [0x0000000080000000, 0x00000000a0000000) (512 MiB)
+KImage              : [0xffffffff80000000, 0xffffffff80c00000) -> [0x0000000080200000, 0x0000000080e00000) (12 MiB)
+PerCpu              : [0xffffffe080e03000, 0xffffffe080f07000) -> [0x0000000080e03000, 0x0000000080f07000) (1.02 MiB)
+Boot page table at physical address: 0x80f07000
+MMU Entry point at physical address: 0x80393558
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff80193558, sp=0xffffffe080e44000
+Trap vector at 0xffffffff8019356c
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080060000 (384 KiB)
+  Free   0x00000080060000 - 0x00000080200000 (1.62 MiB)
+  KImg   0x00000080200000 - 0x00000080e00000 (12 MiB)
+  Rsv    0x00000080e00000 - 0x00000080e03000 (12 KiB)
+  PerCPU 0x00000080e03000 - 0x00000080f07000 (1.02 MiB)
+  Rsv    0x00000080f07000 - 0x00000081113000 (2.05 MiB)
+  Free   0x00000081113000 - 0x000000a0000000 (494.93 MiB)
+Jumping to main entry point at 0xffffffff80183d12 with SP 0xffffffe080e44000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = riscv64
+platform = riscv-virtio,qemu
+target = riscv64gc-unknown-none-elf
+build_mode = 
+log_level = warn
+backtrace = false
+smp = 4
+
+Boot at 2026-12-26 12:16:53.053667600 UTC
+
+[  0.344081 0:2 [37max_display:28] [33m  No display device found![m
+[m[  0.344996 0:2 [37max_net:551] [33m  No vsock device found![m
+[m[  0.381201 1:18 [37max_net::service:830] [33meth0: DHCP acquired address 10.0.2.15/24[m
+[m[  0.382094 1:18 [37max_net::service:832] [33meth0: DHCP router 10.0.2.2[m
+[mAXTEST_BEGIN total=11
+KTAP version 1
+1..11
+# Running 11 axtests
+# START axtest_kernel::file::epoll_axtest::tests::concurrent_reverse_add_is_serialized
+# module: axtest_kernel::file::epoll_axtest::tests
+ok 1 axtest_kernel::file::epoll_axtest::tests::concurrent_reverse_add_is_serialized
+AXTEST_CASE status=pass module=axtest_kernel::file::epoll_axtest::tests name=concurrent_reverse_add_is_serialized
+# START axtest_kernel::task::pid::tests::pid_namespace_descendant_shutdown_waits_for_runtime_exit
+# module: axtest_kernel::task::pid::tests
+ok 2 axtest_kernel::task::pid::tests::pid_namespace_descendant_shutdown_waits_for_runtime_exit
+AXTEST_CASE status=pass module=axtest_kernel::task::pid::tests name=pid_namespace_descendant_shutdown_waits_for_runtime_exit
+# START axtest_kernel::perf::tests::control_callback_runs_preemptible
+# module: axtest_kernel::perf::tests
+ok 3 axtest_kernel::perf::tests::control_callback_runs_preemptible
+AXTEST_CASE status=pass module=axtest_kernel::perf::tests name=control_callback_runs_preemptible
+# START axtest_kernel::pseudofs::proc::tests::proc_mountinfo_lines_match_linux_layout
+# module: axtest_kernel::pseudofs::proc::tests
+ok 4 axtest_kernel::pseudofs::proc::tests::proc_mountinfo_lines_match_linux_layout
+AXTEST_CASE status=pass module=axtest_kernel::pseudofs::proc::tests name=proc_mountinfo_lines_match_linux_layout
+# START axtest_kernel::mm::access::tests::nofault_user_read_recovers_unmapped_address
+# module: axtest_kernel::mm::access::tests
+ok 5 axtest_kernel::mm::access::tests::nofault_user_read_recovers_unmapped_address
+AXTEST_CASE status=pass module=axtest_kernel::mm::access::tests name=nofault_user_read_recovers_unmapped_address
+# START axtest_kernel::mm::aspace::backend::cow::tests::cow_clone_failure_rollback_rules_hold
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 6 axtest_kernel::mm::aspace::backend::cow::tests::cow_clone_failure_rollback_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=cow_clone_failure_rollback_rules_hold
+# START axtest_kernel::file::pipe::tests::blocked_pipe_write_is_counted_once
+# module: axtest_kernel::file::pipe::tests
+ok 7 axtest_kernel::file::pipe::tests::blocked_pipe_write_is_counted_once
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=blocked_pipe_write_is_counted_once
+# START axtest_kernel::file::pipe::tests::interrupted_pipe_write_preserves_partial_progress
+# module: axtest_kernel::file::pipe::tests
+ok 8 axtest_kernel::file::pipe::tests::interrupted_pipe_write_preserves_partial_progress
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=interrupted_pipe_write_preserves_partial_progress
+# START axtest_kernel::file::pipe::tests::nonblocking_pipe_write_failure_is_counted_per_call
+# module: axtest_kernel::file::pipe::tests
+ok 9 axtest_kernel::file::pipe::tests::nonblocking_pipe_write_failure_is_counted_per_call
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=nonblocking_pipe_write_failure_is_counted_per_call
+# START axtest_kernel::stop_machine::tests::runs_action_and_sync_on_each_cpu
+# module: axtest_kernel::stop_machine::tests
+ok 10 axtest_kernel::stop_machine::tests::runs_action_and_sync_on_each_cpu
+AXTEST_CASE status=pass module=axtest_kernel::stop_machine::tests name=runs_action_and_sync_on_each_cpu
+# START axtest_kernel::task::tests::thread_page_table_lease_follows_task_lifetime
+# module: axtest_kernel::task::tests
+ok 11 axtest_kernel::task::tests::thread_page_table_lease_follows_task_lifetime
+AXTEST_CASE status=pass module=axtest_kernel::task::tests name=thread_page_table_lease_follows_task_lifetime
+AXTEST_SUMMARY pass=11 fail=0 skip=0 total=11
+AXTEST_SUITE_OK
+=== SUCCESS PATTERN MATCHED: AXTEST_SUITE_OK ===
+
+[axbuild] qemu run package=starry-kernel target=riscv64gc-unknown-none-elf ... done (736.30ms)
+[axtest] all QEMU execution units passed

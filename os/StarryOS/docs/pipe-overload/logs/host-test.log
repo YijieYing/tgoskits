@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.63s
+     Running unittests src/lib.rs (target/debug/deps/starry_kernel-491c4927c9adb258)
+
+running 6 tests
+test file::pipe::tests::peer_close_with_multiple_readers_is_visible ... ok
+test file::pipe::tests::resize_rejects_oversized_pipe ... ok
+test file::pipe::tests::pipe_resize_rounding_and_state_rules_hold ... ok
+test file::pipe::tests::overload_counters_follow_pipe_state ... ok
+test file::pipe::tests::overload_counters_survive_resize ... ok
+test file::pipe::tests::pipe_linux_io_semantics_hold ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 195 filtered out; finished in 0.00s
+

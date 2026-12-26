@@ -1,0 +1,253 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running `target/debug/tg-xtask starry test qemu --arch riscv64 -c qemu/system/pipe-overload-control-loop`
+[2026-12-26T12:13:52Z INFO  axbuild::context] Workspace root: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits
+running starry qemu tests for package starryos on arch: riscv64 (target: riscv64gc-unknown-none-elf)
+Using build config: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/test-suit/starryos/qemu/build-riscv64gc-unknown-none-elf.toml
+[2026-12-26T12:13:52Z INFO  axbuild::build::config_file] Found build config at /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/test-suit/starryos/qemu/build-riscv64gc-unknown-none-elf.toml
+AXBUILD_TIMING: scope=starry-qemu phase=prepare-build-groups arch=riscv64 target=riscv64gc-unknown-none-elf elapsed_s=0.057
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ...
+[axbuild] cargo build package=starryos target=riscv64gc-unknown-none-elf config=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/test-suit/starryos/qemu/build-riscv64gc-unknown-none-elf.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+SMP=4
+cargo build -p starryos --target riscv64gc-unknown-none-elf -Z unstable-options --target-dir /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-driver/xhci-pci,ax-runtime/rtc,smp,starry-kernel/input -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head"] --bin starryos --release --message-format json-render-diagnostics
+    Finished `release` profile [optimized] target(s) in 0.39s
+Converting ELF to BIN format...
+  elf: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos
+  bin: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/yijieying/.rustup/toolchains/nightly-2026-07-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build package=starryos target=riscv64gc-unknown-none-elf config=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/test-suit/starryos/qemu/build-riscv64gc-unknown-none-elf.toml ... done (742.89ms)
+[axbuild] cargo build elf=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] cargo build artifact_dir=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ... done (742.95ms)
+[axbuild] starry artifact elf=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] starry kallsyms elf=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos ...
+[axbuild] starry kallsyms symbols=14642
+rust-objcopy --update-section .kallsyms=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/.starryos.kallsyms.269421.tmp /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] starry kallsyms elf=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos ... done (553.62ms)
+[axbuild] starry bin refresh /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] starry bin refresh /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos.bin ... done (90.86ms)
+[axbuild] validated RISC-V Image header: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos.bin
+AXBUILD_TIMING: scope=starry-qemu build_group=qemu phase=build elapsed_s=1.390
+[2026-12-26T12:13:53Z INFO  ostool::run::qemu] Using QEMU config file: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/test-suit/starryos/qemu/system/qemu-riscv64.toml
+AXBUILD_TIMING: scope=starry-qemu case=qemu/system phase=read-qemu-config elapsed_s=0.057
+AXBUILD_TIMING: scope=starry-qemu case=qemu/system phase=prepare-qemu-config elapsed_s=0.000
+syncing image registry from http://127.0.0.1:18080/default.toml...
+file already exists and passed checksum verification
+image archive verified at /tmp/tgosimages/rootfs-riscv64-alpine.img.tar.xz
+image archive is unchanged; keeping rootfs at /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/tmp/axbuild/rootfs/rootfs-riscv64-alpine.img
+AXBUILD_TIMING: scope=starry-qemu phase=ensure-rootfs-path rootfs_kind=default rootfs=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/tmp/axbuild/rootfs/rootfs-riscv64-alpine.img elapsed_s=4.893
+syncing image registry from http://127.0.0.1:18080/default.toml...
+file already exists and passed checksum verification
+image archive verified at /tmp/tgosimages/rootfs-riscv64-busybox.img.tar.xz
+image archive is unchanged; keeping rootfs at /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/tmp/axbuild/rootfs/rootfs-riscv64-busybox.img
+AXBUILD_TIMING: scope=starry-qemu phase=ensure-rootfs-path rootfs_kind=managed rootfs=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/tmp/axbuild/rootfs/rootfs-riscv64-busybox.img elapsed_s=0.238
+AXBUILD_TIMING: scope=starry-qemu phase=ensure-rootfs-paths rootfs_count=2 elapsed_s=5.131
+AXBUILD_TIMING: scope=starry-qemu build_group=qemu phase=prepare-qemu-cases elapsed_s=5.189
+[1/1] starry qemu system
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=resolve-pipeline elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=create-layout pipeline=grouped elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=rootfs-cache-key pipeline=grouped elapsed_s=0.206
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=create-run-dir pipeline=grouped elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=copy-shared-rootfs pipeline=grouped cache=miss elapsed_s=2.612
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=reset-layout elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=extract-rootfs elapsed_s=3.563
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=prepare-staging-root elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=write-musl-loader elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=select-c-subcases elapsed_s=0.000
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=find-qemu-user elapsed_s=0.000
+STARRY_APK_REGION=us
+apk repositories:
+https://dl-cdn.alpinelinux.org/alpine/v3.23/main
+https://dl-cdn.alpinelinux.org/alpine/v3.23/community
+cd /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/test-suit/starryos/qemu/system && /home/yijieying/opt/qemu10/bin/qemu-riscv64 -L /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/qemu-cases/qemu/system/runs/269421-0/staging-root /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/qemu-cases/qemu/system/runs/269421-0/staging-root/bin/busybox sh -eu /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/test-suit/starryos/qemu/system/prebuild.sh
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=prebuild elapsed_s=0.025
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=prepare-cross-env elapsed_s=0.001
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=configure-all elapsed_s=0.307
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=build-all subcase_count=1 elapsed_s=0.295
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=install-all elapsed_s=0.008
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=compile-total mode=root-project elapsed_s=0.611
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=prepare-c-subcases subcase_count=1 elapsed_s=0.636
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=write-grouped-runner elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=sync-runtime-deps elapsed_s=0.011
+debugfs -w /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/qemu-cases/qemu/system/runs/269421-0/case-rootfs.img
+debugfs 1.46.5 (30-Dec-2021)
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=inject-overlay elapsed_s=0.031
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=pipeline-prepare pipeline=grouped cache=miss elapsed_s=4.242
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=save-rootfs-cache pipeline=grouped cache=miss elapsed_s=2.421
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=prepare-assets pipeline=grouped cache=miss elapsed_s=9.482
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=patch-rootfs elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=apply-dynamic-boot elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=start-host-http elapsed_s=0.000
+  prepare assets: 9.48s (pipeline=grouped, cache=miss)
+  qemu config: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/test-suit/starryos/qemu/system/qemu-riscv64.toml (timeout=1800s)
+  rootfs: /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/qemu-cases/qemu/system/runs/269421-0/case-rootfs.img
+[axbuild] qemu run package=starryos target=riscv64gc-unknown-none-elf ...
+qemu-system-riscv64 -nographic -m 512M -cpu rv64 -smp 4 -device nvme,serial=deadbeef,drive=nvm,max_ioqpairs=64,msix_qsize=65 -drive id=nvm,if=none,format=raw,file=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/qemu-cases/qemu/system/runs/269421-0/case-rootfs.img,snapshot=on -device virtio-net-pci,netdev=net0 -netdev user,id=net0 -device virtio-gpu-pci -device virtio-keyboard-pci -device virtio-tablet-pci -device qemu-xhci,id=xhci,msi=off,msix=off -audiodev none,id=audio0 -device usb-audio,bus=xhci.0,audiodev=audio0 -drive id=usbdisk,if=none,format=raw,snapshot=on,file=/home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/tmp/axbuild/rootfs/rootfs-riscv64-busybox.img -device usb-storage,bus=xhci.0,drive=usbdisk,serial=starry-usb-storage -machine virt -kernel /home/yijieying/Undergrad_3_Autumn/OS_tsinghua/tgoskits/target/riscv64gc-unknown-none-elf/release/starryos.bin
+
+OpenSBI v1.7
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 4
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 353 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 97 KB
+Firmware Heap Offset        : 0x4c000
+Firmware Heap Size          : 49 KB (total), 3 KB (reserved), 12 KB (used), 33 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1400 B (used), 2696 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 3
+Domain0 HARTs               : 0*,1*,2*,3*
+Domain0 Region00            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region01            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region02            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region03            : 0x0000000080040000-0x000000008005ffff M: (R,W) S/U: ()
+Domain0 Region04            : 0x0000000080000000-0x000000008003ffff M: (R,X) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x000000009fe00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 3
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+RISC-V64 SBI kernel entry.
+Boot entropy source: FDT /chosen/rng-seed
+VM Load @PA:0x80200000
+VM Load Offset: 0x100200000
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080060000 (384 KiB)
+  Free   0x00000080060000 - 0x00000080200000 (1.62 MiB)
+  KImg   0x00000080200000 - 0x00000081200000 (16 MiB)
+  Free   0x00000081200000 - 0x000000a0000000 (494 MiB)
+Initialize RAM allocator: 0x81200000..0xa0000000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x104000 bytes (4 CPUs)
+Flushed RAM used range to memory map: 0x81200000..0x81203000, current: 0x81203000
+Flushed RAM used range to memory map: 0x81203000..0x81307000, current: 0x81307000
+CPU-local areas allocated at 0x81203000 - 0x81307000
+Mapping early memory regions...
+Ram                 : [0x0000000080000000, 0x00000000a0000000) -> [0x0000000080000000, 0x00000000a0000000) (512 MiB)
+Ram                 : [0xffffffc080000000, 0xffffffc0a0000000) -> [0x0000000080000000, 0x00000000a0000000) (512 MiB)
+KImage              : [0xffffffff80000000, 0xffffffff81000000) -> [0x0000000080200000, 0x0000000081200000) (16 MiB)
+PerCpu              : [0xffffffe081203000, 0xffffffe081307000) -> [0x0000000081203000, 0x0000000081307000) (1.02 MiB)
+Boot page table at physical address: 0x81307000
+MMU Entry point at physical address: 0x804ebf6c
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff802ebf6c, sp=0xffffffe081244000
+Trap vector at 0xffffffff802ebf80
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080060000 (384 KiB)
+  Free   0x00000080060000 - 0x00000080200000 (1.62 MiB)
+  KImg   0x00000080200000 - 0x00000081200000 (16 MiB)
+  Rsv    0x00000081200000 - 0x00000081203000 (12 KiB)
+  PerCPU 0x00000081203000 - 0x00000081307000 (1.02 MiB)
+  Rsv    0x00000081307000 - 0x00000081515000 (2.05 MiB)
+  Free   0x00000081515000 - 0x000000a0000000 (490.92 MiB)
+Jumping to main entry point at 0xffffffff802dc296 with SP 0xffffffe081244000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = riscv64
+platform = riscv-virtio,qemu
+target = riscv64gc-unknown-none-elf
+build_mode = 
+log_level = warn
+backtrace = false
+smp = 4
+
+Boot at 2026-12-26 12:14:08.089624800 UTC
+
+[  0.425663 1:18 [37max_net::service:830] [33meth0: DHCP acquired address 10.0.2.15/24[m
+[m[  0.426584 1:18 [37max_net::service:832] [33meth0: DHCP router 10.0.2.2[m
+[mInitialized 6 tracepoints
+kmod subsystem initialized
+[  0.450721 0:2 [37mstarry_kernel::pseudofs::dev::event:266] [33mfailed to register evdev irq handler for irq IrqId { domain: IrqDomainId(8), hwirq: HwIrq(33) }: Busy[m
+[mWelcome to [96m[1mStarry OS[0m!
+USER=root
+HOSTNAME=starry
+SHLVL=1
+HOME=/root
+TERM=xterm-256color
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/
+
+Use [1m[3mapk[0m to install packages.
+
+STARRY_GROUPED_AUTORUN_INIT
+STARRY_GROUPED_TEST_BEGIN: step=1/1 epoch=1798287249 command=exec /usr/bin/starry-run-system-tests
+STARRY_SYSTEM_TEST_BEGIN: /usr/bin/starry-test-suit/pipe-overload-control-loop
+PIPE_LOOP_CONFIG period_us=10000 deadlines=400 record_bytes=600 pause_ms=500/1000
+PIPE_LOOP_ROW scenario=idle writers=1 steps=400 missed=0 late_p50_us=454 late_p99_us=1395 late_max_us=2176 write_p99_us=0 write_max_us=0 write_total_us=0 received=0 lost=0 user_eagain=0 k_blocked=0 k_blocked_us=0 k_eagain=0 k_peak=0 k_capacity=65536
+PIPE_LOOP_ROW scenario=concurrent-blocking writers=4 steps=1600 missed=0 late_p50_us=1590 late_p99_us=3138 late_max_us=9502 write_p99_us=440 write_max_us=892 write_total_us=313895 received=1600 lost=0 user_eagain=0 k_blocked=0 k_blocked_us=0 k_eagain=0 k_peak=2400 k_capacity=65536
+PIPE_LOOP_ROW scenario=concurrent-nonblocking writers=4 steps=1600 missed=0 late_p50_us=1583 late_p99_us=3113 late_max_us=8449 write_p99_us=445 write_max_us=887 write_total_us=326226 received=1600 lost=0 user_eagain=0 k_blocked=0 k_blocked_us=0 k_eagain=0 k_peak=2400 k_capacity=65536
+PIPE_LOOP_ROW scenario=paused-reader-blocking writers=4 steps=1163 missed=437 late_p50_us=1652 late_p99_us=3571 late_max_us=6852 write_p99_us=278535 write_max_us=279372 write_total_us=4676042 received=1163 lost=0 user_eagain=0 k_blocked=16 k_blocked_us=4452687 k_eagain=0 k_peak=57600 k_capacity=65536
+PIPE_LOOP_ROW scenario=paused-reader-nonblocking writers=4 steps=1576 missed=24 late_p50_us=1591 late_p99_us=13025 late_max_us=25739 write_p99_us=416 write_max_us=1660 write_total_us=290539 received=1152 lost=424 user_eagain=424 k_blocked=0 k_blocked_us=0 k_eagain=424 k_peak=57600 k_capacity=65536
+PIPE_LOOP_PASSED
+STARRY_SYSTEM_TEST_PASSED: /usr/bin/starry-test-suit/pipe-overload-control-loop elapsed_s=21.773
+STARRY_SYSTEM_TEST_SUMMARY: total=1 passed=1 failed=0 elapsed_s=21.788
+STARRY_GROUPED_TESTS_PASSED
+
+=== SUCCESS PATTERN MATCHED: (?m)^STARRY_GROUPED_TESTS_PASSED\s*$ ===
+STARRY_GROUPED_TEST_PASSED: step=1/1 epoch=1798287271 status=0 command=exec /usr/bin/starry-run-system-tests
+STARRY_GROUPED_TESTS_PASSED
+[axbuild] qemu run package=starryos target=riscv64gc-unknown-none-elf ... done (23.89s)
+  qemu run: 23.96s
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=qemu-run elapsed_s=23.959
+ok: system
+
+starry qemu test summary:
+  PASS system (33.68s)
+result: 1/1 case(s) passed
+total: 40.32s
+all starry qemu tests passed
